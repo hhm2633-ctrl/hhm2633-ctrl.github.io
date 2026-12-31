@@ -9069,7 +9069,7 @@ function resume(){closeModal();if(G){G.paused=false;G.t0=now()-G.elapsed;if(G.gh
 function reshuffle(){
   /* v245 섞기는 판 위 패만 섞는다. 보관함에 올린 패는 그대로 둔다(예전엔 보관함 패가 판으로 돌아가 사라진 것처럼 보였음) */
   /* v223: 택배 상자처럼 짝이 상자 안에 있는 패(홀수 그림)는 섞지 않고 그대로 둔다 — 짝수만 섞어야 판이 안 깨진다 */
-  const alive0=G.tiles.filter(onAlive);const cnt0=new Map();for(const t of alive0)cnt0.set(t.face,(cnt0.get(t.face)||0)+1);const keep=new Set();for(const [f,c] of cnt0)if(c%2){const ts=alive0.filter(t=>t.face===f).sort((p,q)=>(q.spawn?1:0)-(p.spawn?1:0)||q.z-p.z);keep.add(ts[0]);}
+  const alive0=G.tiles.filter(t=>t.alive&&!(t.slot>=0));const cnt0=new Map();for(const t of alive0)cnt0.set(t.face,(cnt0.get(t.face)||0)+1);const keep=new Set();for(const [f,c] of cnt0)if(c%2){const ts=alive0.filter(t=>t.face===f).sort((p,q)=>(q.spawn?1:0)-(p.spawn?1:0)||q.z-p.z);keep.add(ts[0]);}
   const alive=alive0.filter(t=>!keep.has(t));const r=mulberry(Math.floor(Math.random()*1e9));
   const order=solvableOrder(alive.map(t=>{t._cov=t.cov;return t;}),r);
   if(!order)return;
