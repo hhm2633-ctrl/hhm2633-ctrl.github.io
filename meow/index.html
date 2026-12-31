@@ -5893,7 +5893,7 @@ const GEM_SRC={"one":"data:image/webp;base64,UklGRiQiAABXRUJQVlA4WAoAAAAQAAAAqQA
    IAP_LIVE=false 인 동안은 전부 '테스트 결제' 창으로 돈다. 출시 빌드에서만 true 로 바꾼다(AD_LIVE 와 같은 방식).
    t: c=소모성(살 때마다 지급) · n=비소모성(한 번 사면 복원) · s=구독(sku + 기본 요금제 plan)
    Play Console 에 아래 id 그대로 상품을 등록해야 한다. 가격(p)은 등록할 때 넣을 기준가(원). */
-const IAP_LIVE=false;
+const IAP_LIVE=false||(typeof window!=="undefined"&&window.NM_WEB==="onestore");
 const IAP_P={
   gem_30:{t:"c",p:1200,nm:"보석 30"},gem_80:{t:"c",p:2900,nm:"보석 80"},gem_170:{t:"c",p:5900,nm:"보석 170"},gem_360:{t:"c",p:11900,nm:"보석 360"},gem_800:{t:"c",p:24900,nm:"보석 800"},gem_1800:{t:"c",p:49000,nm:"보석 1,800"},
   continue_pack:{t:"c",p:3900,nm:"이어하기 팩"},churu_500:{t:"c",p:5900,nm:"냥젤리 꾸러미 500"},legend_summon:{t:"c",p:12000,nm:"전설 확정 소환"},
