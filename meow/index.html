@@ -4236,6 +4236,10 @@ function gReveal(o){
   document.body.appendChild(ov);
   const box=ov.querySelector(".gbox"),zip=ov.querySelector(".gzip"),tab=ov.querySelector(".gtab"),zt=ov.querySelector(".gzt");
   let p=0,lv=0,done=false,drag=null,auto=null;
+  /* v247 쪼는 맛: 뽑는 동안 배경음악을 멈추고, 지퍼를 열수록 빨라지는 북 소리(드럼롤) */
+  let rc=0;try{if(typeof bgm!=="undefined"&&bgm.playing&&bgm.stop){bgm.stop();ov._bgm=1;}}catch(e){}
+  const roll=()=>{if(done||!document.body.contains(ov))return;const k=p;try{nz(.05,.045+k*.08,1400+k*2600,0,0,1.1);if(rc%3===0)tn(62+lv*18,.16,"sine",.2+k*.12,0,.4);}catch(e){}rc++;setTimeout(roll,Math.max(40,150-115*k));};
+  setTimeout(roll,250);
   const setP=v=>{if(done)return;const prev=p;p=Math.max(p,Math.min(1,v));tab.style.left=(p*100)+"%";zt.style.width=(p*100)+"%";
     if(Math.floor(p*14)>Math.floor(prev*14))grvSnd("zip",lv);
     const want=Math.min(top,p<.34?0:p<.68?1:2);if(want>lv){lv=want;ov.style.setProperty("--gc",GRV_COL[lv]);box.classList.remove("lv1","lv2");box.classList.add("lv"+lv);grvSnd("up",lv);grvBuzz(lv>=2?[40,30,80]:30);}
@@ -4272,7 +4276,7 @@ function gReveal(o){
     let ok=false;setTimeout(()=>ok=true,600);c.onclick=()=>{if(!ok)return;c.classList.add("out");setTimeout(()=>{c.remove();next();},220);};}
   function grvFinish(){const st=ov.querySelector(".gstage");if(!st||st.querySelector(".gfin"))return;ov.querySelector(".gskip").hidden=true;const h=st.querySelector(".ghint");if(h)h.textContent="";
     const bt=st.querySelector(".gbtns");bt.innerHTML=`${o.again?`<button class="gagain">${o.again.label}</button>`:""}${o.extra?`<button class="gext">${o.extra.label}</button>`:""}<button class="gok">${tr("","확인")}</button>`;bt.classList.add("gfin");
-    const close=()=>{ov.classList.add("out");setTimeout(()=>{ov.remove();try{o.onClose&&o.onClose();}catch(e){}},200);};
+    const close=()=>{ov.classList.add("out");setTimeout(()=>{ov.remove();try{if(ov._bgm&&typeof bgm!=="undefined"&&bgm.on&&bgm.start)bgm.start();}catch(e){}try{o.onClose&&o.onClose();}catch(e){}},200);};
     bt.querySelector(".gok").onclick=close;
     if(o.again)bt.querySelector(".gagain").onclick=()=>{ov.remove();try{o.again.fn();}catch(e){}};
     if(o.extra)bt.querySelector(".gext").onclick=()=>{ov.remove();try{o.extra.fn();}catch(e){}};}
@@ -9859,8 +9863,8 @@ const UNL_INFO={heroAdd0:["고양이를 서포터로 앉히면 판마다 보너�
 const UNL_HOST={sbPig:"bShop",sbWheel:"bShop",sbLadder:"bShop",sbTA:"sbModes",sbVS:"sbModes",sbFriend:"sbModes",sbRace:"sbPlay",sbSurv:"sbPlay",sbNight:"sbPlay",sbCoop:"sbPlay",sbDig:"sbPlay"};
 function unlNm(id){const FN={heroAdd0:"서포터",heroWard:"옷 입히기",heroSkin:"시즌 스킨",heroSwap:"마이캣 바꾸기"};if(FN[id])return FN[id];const el=$(id);return (el&&el.querySelector("span")?.textContent)||id;}
 function unlockTour(next){/* 안내가 이미 진행 중이면(스포트라이트가 뜨기 전 포함) 겹치지 않게 */if(window._tourOn&&(document.getElementById("spot")||document.getElementById("coach")||Date.now()-(window._tourT||0)<4000)){return;}try{save.unl=save.unl||{};const fresh=[];for(const [id,n] of Object.entries(UNLOCK_AT)){if(save.stage>=n&&!save.unl[id]&&UNL_INFO[id]){save.unl[id]=1;/* 선물은 늦게 열려도 꼭 준다, 안내는 최근에 열린 것만 */try{if(id==="heroAdd0")save.tickets=(save.tickets||0)+1;if(id==="heroWard"&&typeof cosS==="function"){const C=cosS();C.tix=(C.tix||0)+1;}}catch(e){}if(save.stage-n<=2)fresh.push(id);}}if(!fresh.length){persist();next();return;}persist();window._tourOn=1;window._tourT=Date.now();fresh.sort((a,b)=>(UNL_HOST[a]?1:0)-(UNL_HOST[b]?1:0));
-  try{closeModal();}catch(e){}try{goHome();}catch(e){}try{let bk=document.getElementById("tourblk");if(!bk){bk=document.createElement("div");bk.id="tourblk";bk.style.cssText="position:fixed;inset:0;z-index:299;background:transparent;touch-action:none";document.body.appendChild(bk);}setTimeout(()=>{try{bk.remove();}catch(e){}},6000);}catch(e){}setTimeout(()=>{try{spotStep(fresh,0);}catch(e){window._tourOn=0;document.getElementById("tourblk")?.remove();}},650);}catch(e){console.warn(e);window._tourOn=0;next();}}
-function spotStep(list,i){if(i>=list.length)return;if($("home").hidden||!$("modal").hidden){setTimeout(()=>spotStep(list,i),700);return;}const id=list[i];const host=$(UNL_HOST[id]||id);
+  try{closeModal();}catch(e){}try{goHome();}catch(e){}try{let bk=document.getElementById("tourblk");if(!bk){bk=document.createElement("div");bk.id="tourblk";bk.style.cssText="position:fixed;inset:0;z-index:299;background:transparent;touch-action:none";document.body.appendChild(bk);}setTimeout(()=>{try{bk.remove();}catch(e){}},10000);}catch(e){}setTimeout(()=>{try{spotStep(fresh,0);}catch(e){window._tourOn=0;document.getElementById("tourblk")?.remove();}},650);}catch(e){console.warn(e);window._tourOn=0;next();}}
+function spotStep(list,i){if(i>=list.length)return;if(!$("modal").hidden){setTimeout(()=>spotStep(list,i),700);return;}if($("home").hidden){/* v247 안내 전에 다른 화면으로 넘어갔으면 홈으로 데려와서 안내 */try{if(!document.querySelector(".grv"))goHome();}catch(e){}setTimeout(()=>spotStep(list,i),600);return;}const id=list[i];const host=$(UNL_HOST[id]||id);
   if(!host||!host.offsetParent){coachCard(list,i,true);return;}
   try{let sc=host.parentElement;while(sc&&sc!==document.body){if(sc.scrollHeight>sc.clientHeight+4&&/(auto|scroll)/.test(getComputedStyle(sc).overflowY))sc.scrollTop=0;sc=sc.parentElement;}host.scrollIntoView({block:"center",inline:"nearest"});}catch(e){}
   setTimeout(()=>spotShow(list,i,host),350);}
