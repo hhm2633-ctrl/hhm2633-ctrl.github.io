@@ -9421,7 +9421,7 @@ function impact(im){const c=Math.min(im.combo,12);if(im.combo===3)emote("note");
   sfx.match(im.combo);sfx.punch(c);buzz(18+c*3);
 }
 function step(dt){
-  const tn=now();{const wr=!G.over&&G.tiles.filter(t=>t.alive&&t.slot>=0).length>=TRAY_N-1;if(wr!==G._worry){G._worry=wr;try{xslotBtn(wr&&!G.xslot&&(G.mode==="stage"||G.mode==="daily"));}catch(e){}try{$("mc").classList.toggle("worry",wr);if(wr){buzz(12);tn2w();emote("sweat");}}catch(e){}}}for(const im of G.impacts)if(!im.done&&tn>=im.at){im.done=1;impact(im);}G.impacts=G.impacts.filter(i=>!i.done);
+  const tn=now();{const _tc=G.tiles.filter(t=>t.alive&&t.slot>=0).length;const wr=!G.over&&_tc>=TRAY_N-1;/* v247 "+1 칸" 안내는 마지막 빈칸이 남았을 때만: 그 칸에 패가 들어가면 바로 치워서 패를 가리지 않게 */const xo=!G.over&&_tc===TRAY_N-1&&!G.xslot&&(G.mode==="stage"||G.mode==="daily");if(xo!==G._xo){G._xo=xo;try{xslotBtn(xo);}catch(e){}}if(wr!==G._worry){G._worry=wr;try{$("mc").classList.toggle("worry",wr);if(wr){buzz(12);tn2w();emote("sweat");}}catch(e){}}}for(const im of G.impacts)if(!im.done&&tn>=im.at){im.done=1;impact(im);}G.impacts=G.impacts.filter(i=>!i.done);
   for(const f of G.fx){
     if(f.conv>0){f.conv-=dt;if(f.toTray&&f.sx!=null){const q=1-Math.max(0,f.conv)/f.c0,e=1-Math.pow(1-q,3);f.x=f.sx+(f.tx-f.sx)*e;f.y=f.sy+(f.ty-f.sy)*e;}else{const k=Math.min(1,dt*(f.toTray?(f.c0<.15?20:15):16));f.x+=(f.tx-f.x)*k;f.y+=(f.ty-f.y)*k;}if(f.conv<=0&&f.toTray){f.x=f.tx;f.y=f.ty;f.life=.16;continue;}if(f.conv<=0){f.x=f.tx;f.y=f.ty;f.vx=f.sd*(240+Math.random()*140);f.vy=-420-Math.random()*140;f.vr=f.sd*9;}continue;}
     if(f.toTray){f.life-=dt;continue;}f.vy+=1100*dt;f.x+=f.vx*dt;f.y+=f.vy*dt;f.rot+=f.vr*dt;f.life-=dt;}
