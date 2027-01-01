@@ -8172,7 +8172,7 @@ function trigMatched2(a,b){
 /* 장치 걷어내기 (냥펀치·고양이 특기 공용). pred로 범위를 정하고, lim개까지 */
 function trigObsOf(o){return o.mold?"mold":o.box?"box":o.sleep?"sleep":(o.ice>0)?"ice":o.yarn?"yarn":o.vine?"vine":o.knead?"knead":o.lock?"lock":o.paw?"paw":o.fish?"fish":o.prank?"prank":o.fur?"fur":null;}
 function trigClear(o){const k=trigObsOf(o);if(!k)return false;o.anim=now();
-  if(k==="mold")o.mold=0;else if(k==="box"){o.box=0;trigBoxOpen(o);}else if(k==="sleep"){o.sleep=0;trigWake(o);}else if(k==="ice")o.ice=0;else if(k==="yarn")o.yarn=0;else if(k==="vine")o.vine=0;else if(k==="knead")o.knead=0;else if(k==="lock")o.lock=0;
+  if(k==="mold")o.mold=0;else if(k==="box"){o.box=0;trigBoxOpen(o);}else if(k==="sleep"){o.sleep=0;trigWake(o);}else if(k==="ice")o.ice=0;else if(k==="yarn")o.yarn=0;else if(k==="vine")o.vine=0;else if(k==="knead")o.knead=0;else if(k==="lock"){/* v250: 뚱냥이는 한 마리가 패 묶음을 덮으니, 비키면 그 묶음 전체가 풀린다 */if(o.blk&&o.blk.length){for(const b of o.blk){if(b.lock){b.lock=0;b.anim=now();}}}else o.lock=0;}
   else if(k==="paw"){for(const t of G.tiles)t.paw=0;if(G.trayLock!=null)G.trayLock=null;}else if(k==="fish"){for(const t of G.tiles)t.fish=0;G.fishLeft=null;}else if(k==="prank")o.prank=0;else if(k==="fur")o.fur=0;
   burst(o,10,"#ffd23a");return true;}
 function trigBlast(src,pred,lim,pri,hits){let n=0;const cand=G.tiles.filter(o=>o.alive&&o.slot<0&&trigObsOf(o)&&(!pred||pred(o)));if(pri&&pri.length)cand.sort((p,q)=>((pri.indexOf(trigObsOf(p))+1||99)-(pri.indexOf(trigObsOf(q))+1||99))||((q.z||0)-(p.z||0)));
