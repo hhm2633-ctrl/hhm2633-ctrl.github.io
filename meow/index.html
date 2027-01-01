@@ -6054,9 +6054,9 @@ function renderGemShop(){const host=$("gemShop");if(!host)return;const B=save.ge
     pl.onclick=()=>modal(`<h2>${tr("","전설 확정 소환")}</h2><p>${gemIcon()} ${GEM_LEGEND} · ${tr("","전설 고양이 1마리 확정")}</p><button class="jelly purple" data-a="ok" style="justify-content:center"><span class="lab">${tr("","소환하기")}</span></button><button class="btn" data-a="x">${tr("ui.close","닫기")}</button>`,{ok:()=>{if(!gemSpend(GEM_LEGEND))return;closeModal();const pool=CATS.filter(x=>x.tier==="전설");const c=pool[Math.floor(Math.random()*pool.length)];const fresh=addPieces(c.key,30);persist();refresh();showSummon([{c,fresh}]);},x:closeModal});}}catch(e){}
   gemRefresh();}
 /* 보상형 광고 대신 보석으로 바로 받기 (자동화 테스트에서는 묻지 않는다) */
-function gemSkipAsk(cb,goAd){try{if(typeof vipOn==="function"&&vipOn()){setTimeout(()=>{try{cb();}catch(e){}toast("VIP · "+tr("","보상 지급!"));},0);return true;}if(navigator.webdriver&&!window.__gemAsk)return false;if((save.gem||0)<GEM_SKIP)return false;
+function gemSkipAsk(cb,goAd){const SK=Math.max(GEM_SKIP,window.__skipCost||0);window.__skipCost=0;try{if(typeof vipOn==="function"&&vipOn()){setTimeout(()=>{try{cb();}catch(e){}toast("VIP · "+tr("","보상 지급!"));},0);return true;}if(navigator.webdriver&&!window.__gemAsk)return false;if((save.gem||0)<SK)return false;
   const ov=document.createElement("div");ov.className="gemask";ov.innerHTML=`<div class="gabox"><b>${tr("","보상 받기")}</b><button class="jelly green" data-a="ad"><span class="lab">${tr("","광고 보기")}</span></button><button class="jelly purple" data-a="gem"><span class="lab">${tr("","광고 없이 바로 받기")}<small>${gemIcon()} ${GEM_SKIP} · ${tr("","보유")} ${(save.gem||0).toLocaleString()}</small></span></button><button class="btn" data-a="x">${tr("ui.cancel","취소")}</button></div>`;
-  document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;ov.remove();if(a==="ad")goAd();else if(a==="gem"){if(gemSpend(GEM_SKIP)){try{cb();}catch(e){}toast(tr("","보상 지급!"));}}};return true;}catch(e){return false;}}
+  document.body.appendChild(ov);ov.onclick=e=>{const b=e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a;ov.remove();if(a==="ad")goAd();else if(a==="gem"){if(gemSpend(SK)){try{cb();}catch(e){}toast(tr("","보상 지급!"));}}};return true;}catch(e){return false;}}
 
 /* ---------- 재화가 모자랄 때: 그 자리에서 바로 채우는 창 (상점으로 보내지 않는다) ---------- */
 function needGem(n,after){const short=Math.max(1,n-(save.gem||0));const B=save.gemB||{};const amt=P=>P.n*(B[P.k]?1:2);const fit=GEM_PK.find(P=>amt(P)>=short)||GEM_PK[GEM_PK.length-1];const hot=GEM_PK.find(P=>P.tag&&P!==fit&&amt(P)>=short);const L=[fit].concat(hot?[hot]:[]);
@@ -6565,7 +6565,7 @@ if(NM_WEB==="onestore"){
   fakeAd0=function(cb,rewarded=true,label="보상형 광고"){
     const S=OS(),pid=osPid(rewarded?"r":"i");
     const wasOpen=!$("modal").hidden,prevHTML=$("mbox").innerHTML,prevH=handlers;
-    const back=()=>{if(wasOpen){if($("modal").hidden)modal(prevHTML,prevH);}else if(G&&G.paused&&!G.over){G.paused=false;if(typeof resume==="function")resume();}};
+    const back=()=>{if(wasOpen){if($("modal").hidden)modal(prevHTML,prevH);}else if(G&&!G.over&&!$("game").hidden&&typeof emptySlot==="function"&&emptySlot()<0){/* v247 이어하기 광고를 못 불러오면 보관함이 꽉 찬 채로 굳지 않게 이어하기 창을 다시 띄운다 */try{stuck();}catch(e){}}else if(G&&G.paused&&!G.over){G.paused=false;if(typeof resume==="function")resume();}};
     if(!rewarded){if(osOk()&&pid&&S.ads.isSupported("interstitial")){S.ads.showInterstitialAsync({placementId:pid}).then(()=>{try{if(cb)cb();}catch(e){}}).catch(()=>{try{if(cb)cb();}catch(e){}});}else{try{if(cb)cb();}catch(e){}}return;}
     if(!(osOk()&&pid&&S.ads.isSupported("rewarded"))){toast(tr("","지금은 광고를 불러올 수 없어요. 잠시 후 다시 해 주세요"));back();return;}
     lastRewT=Date.now();const requestId="nm-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8);
@@ -9101,7 +9101,7 @@ function stuck(){try{$("mcImg")._sd=performance.now()/1000+4;}catch(e){}
     pack:()=>{iapBuy("continue_pack",tr("","이어하기 팩"),iapPr("continue_pack","₩3,900"),()=>{save.inv=save.inv||{};save.inv.hint=(save.inv.hint||0)+3;save.inv.shuf=(save.inv.shuf||0)+3;try{gemAdd(30,true);}catch(e){}persist();contGame();toast(tr("","보석 30 · 힌트 3 · 섞기 3 받았어요"));try{track("failpack");}catch(e){}});handlers.x=()=>{closeModal();G.paused=false;stuckAgain();};},
     vipc:()=>{save.vipCont=todayStr();persist();closeModal();contGame();},
     rev:()=>{save.revP=Math.max(0,(save.revP||0)-1);persist();closeModal();contGame();},jl:()=>{const jc=[600,1200,2400][Math.min(2,G.conts)];if(save.churu<jc){needChuru(jc);return;}save.churu-=jc;persist();refresh&&refresh();closeModal();contGame();try{track("jlcont");}catch(e){}},
-    ad:()=>{closeModal();fakeAd(()=>{contGame();},true);},
+    ad:()=>{closeModal();window.__skipCost=cost;fakeAd(()=>{contGame();},true);},
     buy:()=>{if((save.gem||0)<cost){needGem(cost,()=>{if(gemSpend(cost)){closeModal();contGame();}else{G.paused=false;stuckAgain();}});handlers.x=handlers.shop=()=>{closeModal();G.paused=false;stuckAgain();};return;}if(gemSpend(cost)){closeModal();contGame();try{track("gemcont");}catch(e){}}},
     quit:()=>{if(G.mode==="stage"&&(pct>=50||stk>=2)){modal(`<h2>정말 포기할까요?</h2>${lossRow}<p>${tr("loss.q","하트 1개를 잃고 처음부터 다시 해야 해요.")}</p><button class="jelly green" data-a="back" style="justify-content:center"><span class="lab">계속 도전하기</span></button><button class="btn" data-a="q2">포기하기</button>`,{back:()=>{closeModal();G.paused=false;stuckAgain();},q2:()=>{closeModal();G.paused=false;finish(false);}});return;}closeModal();G.paused=false;finish(false);}});catReactInit($("mbox"));
 }
